@@ -26,4 +26,4 @@ Conventional Commits também nos commits: `feat`, `fix`, `chore`, `docs`, `refac
 
 ## README de cada repositório
 
-Todo repositório segue o [modelo de README](docs/README-modelo.md): o que é, status e dono, arquitetura (com diagrama), como rodar, como testar, como publicar, configuração, quando der problema e para saber mais.
+Todo repositório segue o [modelo de README](docs/README-modelo.md): o que é, status e dono, arquitetura (com diagrama), como rodar, como testar, como publicar, configuração, quando der problema, pergunte ao Claude e para saber mais.

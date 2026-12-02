@@ -1,6 +1,6 @@
 # Modelo de README
 
-Todo repositório da Monaco tem um README com estas 9 seções, nesta ordem e com estes títulos. Copie o bloco abaixo e troque os comentários pelo conteúdo. Seção que não se aplica fica com uma linha explicando o porquê (ex.: "Não publica: biblioteca interna"), nunca vazia.
+Todo repositório da Monaco tem um README com estas 10 seções, nesta ordem e com estes títulos. Copie o bloco abaixo e troque os comentários pelo conteúdo. Seção que não se aplica fica com uma linha explicando o porquê (ex.: "Não publica: biblioteca interna"), nunca vazia.
 
 O README é para pessoas. Instruções específicas para agentes de IA ficam no `AGENTS.md`, que aponta para cá.
 
@@ -15,11 +15,10 @@ O README é para pessoas. Instruções específicas para agentes de IA ficam no 
 <!-- 2 a 3 linhas: o produto, para quem é e o que o usuário final vê. -->
 
 ## Status e dono
-| | |
-|---|---|
-| **Status** | ativo / manutenção |
-| **Dono** | <pessoa> |
-| **Slack** | #<canal> |
+- **Status:** ativo / manutenção
+- **Dono:** <pessoa>
+- **Revisão de PR:** <pessoa>
+- **Slack:** #<canal>
 
 ## Arquitetura
 <!-- Diagrama em Mermaid (o GitHub desenha sozinho) e, abaixo, os componentes em uma lista curta. -->
@@ -48,6 +47,9 @@ flowchart LR
 
 ## Quando der problema
 <!-- Onde ver logs, alertas e painéis; link para runbooks. -->
+
+## Pergunte ao Claude
+<!-- Perguntas que o Claude responde sobre este projeto (números da base analytics, como fazer algo aqui), em tabela "Pergunte | De onde vem", e como ligar o conector. Sem dado pessoal nem número no README: só as perguntas. -->
 
 ## Para saber mais
 <!-- docs/, decisões de arquitetura (docs/adr/), AGENTS.md. -->
