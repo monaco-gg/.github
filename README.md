@@ -11,7 +11,7 @@ Padrões que valem para **todos os repositórios** da organização `monaco-gg`:
 
 ## Por que este repositório é público
 
-O GitHub **só** aplica os arquivos padrão (template de PR, CONTRIBUTING, SECURITY) a partir de um repositório `.github` **público**; repositório privado não funciona, nem para aplicar aos nossos repositórios privados. Por isso este é o único repositório público ativo da organização, liberado como exceção na regra `block-public-repos`.
+O GitHub **só** aplica os arquivos padrão (template de PR, CONTRIBUTING, SECURITY) a partir de um repositório `.github` **público**; repositório privado não funciona, nem para aplicar aos nossos repositórios privados. Por isso este é o único repositório público ativo da organização. A regra `block-public-repos` continua barrando repositório novo público: este foi criado com a regra desligada por um instante, e ela não muda a visibilidade de quem já existe.
 
 **O que pode entrar aqui:** só padrões genéricos de trabalho.
 **O que nunca entra:** nome de cliente, número, projeto ou URL internos, nome de segredo, dado de usuário ou qualquer coisa que não possa estar na internet. Na dúvida, o conteúdo vai para um repositório privado (por exemplo, `infrastructure`) e este aqui só aponta para lá.
