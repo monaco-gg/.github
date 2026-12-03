@@ -9,7 +9,7 @@ Vale para todos os repositórios da organização, a menos que o próprio reposi
 3. **Título do PR em Conventional Commits:** `tipo(escopo): descrição no imperativo`. Ex.: `fix(login): reenvia o link quando o SMS falha`. O título vira a mensagem do commit (merge por squash). Tipos: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert`; o escopo é opcional.
 4. **Descrição pelo template:** O quê, Por quê, Como testei, Risco e rollback, cada uma com conteúdo. Trabalhamos assíncronos: quem revisa precisa entender o PR sem reunião. Pela linha de comando, `gh pr create --body-file` (nunca `--fill`).
 
-   **Os itens 3 e 4 são obrigatórios:** o check `PR padrão` roda em todo PR e barra o merge se o título ou a descrição estiverem fora do padrão. Para corrigir, basta editar o título ou a descrição; o check roda de novo sozinho. PRs de bots (Dependabot) só precisam do título.
+   **Os itens 3 e 4 são obrigatórios:** o check `PR padrão` roda em todo PR e barra o merge se o título ou a descrição estiverem fora do padrão. Para corrigir, edite o título ou a descrição e clique em **Re-run jobs** no check (editar não roda o check sozinho; fechar e reabrir o PR também funciona). PRs de bots (Dependabot) só precisam do título.
 5. **CI verde antes do merge.** Teste quebrado não entra.
 6. **Merge por squash**, e a branch é apagada sozinha depois do merge.
 7. **Publicação em anéis:** primeiro o ambiente de teste, depois os clientes, com aprovação.
