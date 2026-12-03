@@ -29,3 +29,25 @@ Conventional Commits também nos commits: `feat`, `fix`, `chore`, `docs`, `refac
 ## README de cada repositório
 
 Todo repositório segue o [modelo de README](docs/README-modelo.md): o que é, status e dono, arquitetura (com diagrama), como rodar, como testar, como publicar, configuração, quando der problema, pergunte ao Claude e para saber mais.
+
+## Repositório novo
+
+1. **Crie a partir do modelo:** em [monaco-template-general](https://github.com/monaco-gg/monaco-template-general), clique em **Use this template**, sempre como **privado**. O repo já nasce com README no modelo, `AGENTS.md`, `CLAUDE.md`, `CODEOWNERS`, `dependabot.yml`, CI inicial e `.gitignore`.
+2. **Configure o que o modelo não copia.** Rode uma vez, trocando `NOME`, a descrição e os tópicos:
+   ```bash
+   R=monaco-gg/NOME
+   gh api -X PATCH repos/$R -F delete_branch_on_merge=true -F allow_squash_merge=true \
+     -F allow_merge_commit=false -F allow_rebase_merge=false \
+     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
+     -F has_wiki=false -F has_projects=false
+   gh repo edit $R --description "Produto - o que é (stack)" --add-topic gameroom --add-topic ativo
+   ```
+   - **About:** formato `Produto - o que é (stack)`, sem nome de cliente.
+   - **Tópicos:** o produto (`gameroom`, `feeeds`, `nivo`, `ads`, `site` ou `platform`) e o status (`ativo`, `manutencao` ou `desligado`).
+3. **No primeiro PR:**
+   - troque o dono e o revisor no `.github/CODEOWNERS`;
+   - preencha o README e o `AGENTS.md`;
+   - ligue no `dependabot.yml` os ecossistemas da stack;
+   - ajuste o CI.
+
+As regras da organização (PR obrigatório, check `PR padrão`, bloqueio de repositório público) e os alertas do Dependabot valem sozinhos para todo repositório novo. A telemetria do GitHub (`infrastructure`) mostra todo dia o que estiver fora do padrão.
