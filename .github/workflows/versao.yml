@@ -87,7 +87,27 @@ jobs:
           '
           cat .releaserc.json
 
+      - name: Primeira versão
+        id: primeira
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Repositório sem nenhuma tag vX.Y.Z: o semantic-release juntaria todo o histórico nas
+          # notas da primeira release, e o GitHub recusa corpo acima de 125 mil caracteres.
+          # Aqui a v1.0.0 nasce no commit atual, com uma nota curta; daí em diante, o normal.
+          if [ -n "$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)" ]; then
+            echo "existe=sim" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a v1.0.0 -m "v1.0.0"
+          git push origin v1.0.0
+          gh release create v1.0.0 --title v1.0.0 \
+            --notes "Primeira versão deste repositório no padrão de versão da organização. Corresponde ao código da branch principal nesta data; as notas das próximas versões listam o que entrou em cada uma."
+          echo "existe=nao" >> "$GITHUB_OUTPUT"
+
       - name: semantic-release
+        if: steps.primeira.outputs.existe == 'sim'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         # Versão fixa (25.x roda em Node 22). Sem package.json: os plugins vêm junto do pacote.
