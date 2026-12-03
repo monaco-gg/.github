@@ -4,15 +4,18 @@
 # Obrigatório em todos os repositórios pelo ruleset da organização ("Require workflows to
 # pass before merging"), que aponta para este arquivo. Por isso o .github é público e este
 # arquivo não pode mudar de lugar. Não faz checkout nem usa segredo: lê só o título e a
-# descrição do evento do PR.
+# descrição do PR (token do próprio run, só leitura de PR).
 #
-# Para corrigir um PR barrado, basta editar o título ou a descrição: o check roda de novo.
+# Para corrigir um PR barrado: edite o título ou a descrição e clique em "Re-run jobs" no
+# check (workflow de ruleset não roda sozinho ao editar o PR). O check lê o PR atual pela
+# API, então o re-run enxerga a versão editada. Fechar e reabrir o PR também funciona.
 name: PR padrão
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
   merge_group:
-permissions: {}
+permissions:
+  pull-requests: read
 jobs:
   padrao:
     name: título e descrição
@@ -21,13 +24,25 @@ jobs:
     steps:
       - name: Confere título e descrição
         shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          import json, os, re, sys, unicodedata
+          import json, os, re, sys, unicodedata, urllib.request
 
           ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
           pr = ev.get("pull_request")
           if not pr:  # merge_group: o PR já foi conferido antes de entrar na fila
               sys.exit(0)
+          # O evento guarda o PR do momento em que o run nasceu. Num re-run depois de editar,
+          # vale o PR atual: busca pela API (se falhar, segue com o do evento).
+          try:
+              req = urllib.request.Request(
+                  f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{pr['number']}",
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                           "Accept": "application/vnd.github+json"})
+              pr = json.load(urllib.request.urlopen(req, timeout=15))
+          except Exception as e:
+              print(f"::warning::não consegui ler o PR atual ({e}); usando o do evento")
           autor = (pr.get("user") or {}).get("login", "")
           titulo = (pr.get("title") or "").strip()
           corpo = pr.get("body") or ""
@@ -82,7 +97,8 @@ jobs:
           resumo = os.environ.get("GITHUB_STEP_SUMMARY")
           if erros:
               texto = "## PR fora do padrão da Monaco\n\n" + "\n\n".join(erros) + (
-                  "\n\nCorrija editando o título ou a descrição do PR: o check roda de novo sozinho. "
+                  "\n\nPara corrigir: edite o título ou a descrição do PR e clique em **Re-run jobs** "
+                  "neste check (ou feche e reabra o PR). "
                   "Guia: https://github.com/monaco-gg/.github/blob/main/CONTRIBUTING.md\n")
               if resumo:
                   open(resumo, "a").write(texto)
