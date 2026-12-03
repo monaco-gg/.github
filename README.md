@@ -8,6 +8,7 @@ Padrões que valem para **todos os repositórios** da organização `monaco-gg`:
 | `CONTRIBUTING.md` | Fluxo de trabalho: branch, PR, commits, merge e publicação |
 | `SECURITY.md` | Como reportar uma vulnerabilidade |
 | `docs/README-modelo.md` | Modelo de README que todo repositório segue |
+| `.github/workflows/pr-padrao.yml` | Check `PR padrão`: título em Conventional Commits e as 4 seções da descrição. Obrigatório em todos os repositórios pelo ruleset da organização |
 
 ## Por que este repositório é público
 
@@ -18,7 +19,7 @@ O GitHub **só** aplica os arquivos padrão (template de PR, CONTRIBUTING, SECUR
 
 ## Não arquive nem apague
 
-Os arquivos daqui não são copiados para os outros repositórios: o GitHub lê direto deste repositório a cada PR. Se ele for apagado, ou tornado privado, todos os repositórios perdem o template de PR e o guia de contribuição.
+Os arquivos daqui não são copiados para os outros repositórios: o GitHub lê direto deste repositório a cada PR. Se ele for apagado, ou tornado privado, todos os repositórios perdem o template de PR e o guia de contribuição, e o check obrigatório `PR padrão` deixa de rodar, o que trava o merge em todos eles. Pelo mesmo motivo, `.github/workflows/pr-padrao.yml` não muda de nome nem de lugar sem antes ajustar o ruleset.
 
 ## Como mudar um padrão
 

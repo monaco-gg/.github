@@ -1,0 +1,94 @@
+# Padrão de PR da Monaco: título em Conventional Commits e descrição com as 4 seções do
+# template (O quê, Por quê, Como testei, Risco e rollback).
+#
+# Obrigatório em todos os repositórios pelo ruleset da organização ("Require workflows to
+# pass before merging"), que aponta para este arquivo. Por isso o .github é público e este
+# arquivo não pode mudar de lugar. Não faz checkout nem usa segredo: lê só o título e a
+# descrição do evento do PR.
+#
+# Para corrigir um PR barrado, basta editar o título ou a descrição: o check roda de novo.
+name: PR padrão
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  merge_group:
+permissions: {}
+jobs:
+  padrao:
+    name: título e descrição
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confere título e descrição
+        shell: python
+        run: |
+          import json, os, re, sys, unicodedata
+
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          pr = ev.get("pull_request")
+          if not pr:  # merge_group: o PR já foi conferido antes de entrar na fila
+              sys.exit(0)
+          autor = (pr.get("user") or {}).get("login", "")
+          titulo = (pr.get("title") or "").strip()
+          corpo = pr.get("body") or ""
+          erros = []
+
+          # Título: tipo(escopo)!: descrição. O título vira o commit no squash.
+          TIPOS = "feat|fix|chore|docs|refactor|test|perf|ci|build|style|revert"
+          if not (re.match(rf"^({TIPOS})(\([^()\s][^()]*\))?!?: \S.{{2,}}$", titulo)
+                  or titulo.startswith('Revert "')):
+              erros.append(
+                  f"**Título fora do padrão:** `{titulo}`\n\n"
+                  "Use `tipo(escopo): descrição`. Tipos: "
+                  + ", ".join(f"`{t}`" for t in TIPOS.split("|"))
+                  + ". O escopo é opcional.\n\n"
+                  "Exemplos: `fix(login): reenvia o link quando o SMS falha` · "
+                  "`feat: ranking semanal no Game Room` · `chore(deps): atualiza o next`"
+              )
+
+          # Descrição: as 4 seções, cada uma com conteúdo (comentário do template não conta).
+          # Bots de dependência têm descrição própria: só o título vale para eles.
+          if not autor.endswith("[bot]"):
+              def norm(s):
+                  s = unicodedata.normalize("NFD", s.lower())
+                  return "".join(c for c in s if unicodedata.category(c) != "Mn").strip()
+              texto = re.sub(r"<!--.*?-->", "", corpo, flags=re.S)
+              secoes, atual = {}, None
+              for linha in texto.splitlines():
+                  m = re.match(r"^\s*#{2,3}\s+(.+?)\s*#*\s*$", linha)
+                  if m:
+                      atual = norm(m.group(1)).rstrip(":")
+                      secoes.setdefault(atual, "")
+                  elif atual is not None:
+                      secoes[atual] += linha.strip()
+              faltando, vazias = [], []
+              for nome in ["O quê", "Por quê", "Como testei", "Risco e rollback"]:
+                  chave = norm(nome)
+                  if chave not in secoes:
+                      faltando.append(nome)
+                  elif not secoes[chave]:
+                      vazias.append(nome)
+              if faltando or vazias:
+                  msg = "**Descrição incompleta.**"
+                  if faltando:
+                      msg += " Faltam as seções: " + ", ".join(f"`## {s}`" for s in faltando) + "."
+                  if vazias:
+                      msg += " Sem conteúdo: " + ", ".join(f"`## {s}`" for s in vazias) + "."
+                  msg += ("\n\nO modelo aparece sozinho ao abrir o PR pelo GitHub. Pela linha de "
+                          "comando, use `gh pr create --body-file` (não `--fill`). Em \"Como testei\", "
+                          "\"Não testei, porque...\" também vale.")
+                  erros.append(msg)
+
+          resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+          if erros:
+              texto = "## PR fora do padrão da Monaco\n\n" + "\n\n".join(erros) + (
+                  "\n\nCorrija editando o título ou a descrição do PR: o check roda de novo sozinho. "
+                  "Guia: https://github.com/monaco-gg/.github/blob/main/CONTRIBUTING.md\n")
+              if resumo:
+                  open(resumo, "a").write(texto)
+              for e in erros:
+                  print("::error::" + e.split("\n")[0].replace("**", ""))
+              sys.exit(1)
+          if resumo:
+              open(resumo, "a").write("PR no padrão: título e as 4 seções da descrição. ✅\n")
+          print("PR no padrão.")
