@@ -1,0 +1,106 @@
+# Versão no padrão da Monaco: o título do PR (Conventional Commits, merge por squash) vira a
+# versão do repositório, com o semantic-release e as regras padrão dele (as de mercado):
+#
+#   feat                      → minor (1.2.0 → 1.3.0)
+#   fix, perf, revert         → patch (1.2.0 → 1.2.1)
+#   "!" ou BREAKING CHANGE    → major (1.2.0 → 2.0.0)
+#   chore, docs, ci, test, style, refactor, build → não gera versão
+#
+# Dependências seguem o Renovate: fix(deps) para as de produção (gera versão), chore(deps)
+# para as de desenvolvimento e ci(deps) para as actions (não geram).
+#
+# Gera a tag vX.Y.Z e a release do GitHub com as notas. NÃO publica nada: produção é o
+# workflow "Largada - Produção" de cada repositório, que libera uma versão.
+#
+# Uso (no repositório, em .github/workflows/versao.yml):
+#   name: Versão
+#   on:
+#     push:
+#       branches: [main]
+#   permissions: {}
+#   jobs:
+#     versao:
+#       uses: monaco-gg/.github/.github/workflows/versao.yml@main
+#       permissions:
+#         contents: write        # tag e release
+#         issues: write          # exigido pelo plugin do GitHub
+#         pull-requests: write   # exigido pelo plugin do GitHub
+#
+# A configuração é esta e só esta: um .releaserc do repositório é ignorado, para todos
+# seguirem a mesma regra.
+name: Versão
+
+on:
+  workflow_call:
+    inputs:
+      branch:
+        description: "Branch que gera versão (vazio = a principal do repositório)"
+        type: string
+        default: ""
+    outputs:
+      versao:
+        description: "Tag criada neste run (ex.: v1.3.0); vazio quando os commits não geram versão"
+        value: ${{ jobs.versao.outputs.versao }}
+
+permissions: {}
+
+jobs:
+  versao:
+    name: versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: versao-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      versao: ${{ steps.tag.outputs.versao }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - name: Configuração padrão
+        env:
+          BRANCH: ${{ inputs.branch || github.event.repository.default_branch }}
+        run: |
+          # Fora do repositório: só este run enxerga, nada é commitado.
+          rm -f .releaserc .releaserc.* release.config.*
+          node -e '
+            const cfg = {
+              branches: [process.env.BRANCH],
+              tagFormat: "v${version}",
+              plugins: [
+                "@semantic-release/commit-analyzer",
+                "@semantic-release/release-notes-generator",
+                ["@semantic-release/github", { successComment: false, failComment: false, releasedLabels: false }]
+              ]
+            };
+            require("fs").writeFileSync(".releaserc.json", JSON.stringify(cfg, null, 2));
+          '
+          cat .releaserc.json
+
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        # Versão fixa (25.x roda em Node 22). Sem package.json: os plugins vêm junto do pacote.
+        run: npx --yes semantic-release@25.0.9
+
+      - name: Versão criada
+        id: tag
+        run: |
+          V=$(git tag --points-at HEAD --list 'v*' --sort=-version:refname | head -1)
+          echo "versao=$V" >> "$GITHUB_OUTPUT"
+          if [ -n "$V" ]; then
+            echo "### Versão $V criada" >> "$GITHUB_STEP_SUMMARY"
+            echo "Para publicar: Actions → **Largada - Produção** → Run workflow." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nenhuma versão: os commits desde a última são de tipos que não geram versão." >> "$GITHUB_STEP_SUMMARY"
+          fi
