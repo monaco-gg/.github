@@ -10,7 +10,7 @@ Vale para todos os repositórios da organização, a menos que o próprio reposi
 4. **Descrição pelo template:** O quê, Por quê, Como testei, Risco e rollback, cada uma com conteúdo. Trabalhamos assíncronos: quem revisa precisa entender o PR sem reunião. Pela linha de comando, `gh pr create --body-file` (nunca `--fill`).
 
    **Os itens 3 e 4 são obrigatórios:** o check `PR padrão` roda em todo PR e barra o merge se o título ou a descrição estiverem fora do padrão. Para corrigir, edite o título ou a descrição e clique em **Re-run jobs** no check (editar não roda o check sozinho; fechar e reabrir o PR também funciona). PRs de bots (Dependabot) só precisam do título.
-5. **CI verde antes do merge.** Teste quebrado não entra.
+5. **CI verde antes do merge.** Todo repositório tem o workflow `Box - Testes`, e o job `Testes` dele (que junta os outros) é check obrigatório: teste vermelho barra o merge, inclusive no PR do Dependabot. Roda em todo PR e todo push na branch principal, sem filtro de pasta. Não existe quarentena: teste quebrado se conserta ou se remove no mesmo PR.
 6. **Merge por squash**, e a branch é apagada sozinha depois do merge.
 7. **O merge não publica.** Ele gera a versão e o pacote; produção é uma decisão, pelo botão **Largada - Produção**, com aprovação do dono (ver abaixo).
 
@@ -77,10 +77,10 @@ Todo repositório segue o [modelo de README](docs/README-modelo.md): o que é, s
    - troque o dono e o revisor no `.github/CODEOWNERS`;
    - preencha o README e o `AGENTS.md`;
    - ligue no `dependabot.yml` os ecossistemas da stack;
-   - ajuste o CI.
+   - ajuste à stack o job de validação do `Box - Testes` (o modelo já traz o juiz `Testes`, que é check obrigatório desde o primeiro PR).
 4. **Quando for publicar algo:** siga o guia em `.github/workflows/LEIA-ME.md` do modelo (copiar o `Box - Pacote` e a `Largada - Produção` do repositório de referência), crie o environment `production` (revisores: os dois nomes do `CODEOWNERS`, só a `main`) e assine o repositório no #tech-largada:
    ```
    /github subscribe monaco-gg/NOME releases workflows:{name:"Largada - Produção"}
    ```
 
-As regras da organização (PR obrigatório, check `PR padrão`, bloqueio de repositório público) e os alertas do Dependabot valem sozinhos para todo repositório novo. A telemetria do GitHub (`infrastructure`) mostra todo dia o que estiver fora do padrão.
+As regras da organização (PR obrigatório, checks `PR padrão` e `Testes`, bloqueio de repositório público) e os alertas do Dependabot valem sozinhos para todo repositório novo. A telemetria do GitHub (`infrastructure`) mostra todo dia o que estiver fora do padrão.
