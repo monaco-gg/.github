@@ -1,0 +1,48 @@
+# Box - Testes do .github: roda em todo PR e em todo push na main.
+#
+# O check obrigatório é o job "Testes", como em todo repositório da organização.
+# Aqui moram o "PR padrão" (obrigatório em todo PR da org) e o "versao.yml"
+# (reutilizado pelo Box - Versão de todos): um erro neles trava a organização
+# inteira, então o actionlint confere todos os workflows antes do merge.
+# Não existe quarentena: teste quebrado se conserta ou se remove no mesmo PR.
+name: Box - Testes
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: box-testes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # actionlint 1.7.12, pinado pelo digest da imagem.
+      - run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  testes:
+    name: Testes
+    if: always()
+    needs: [workflows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTADOS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$RESULTADOS" | jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' >/dev/null; then
+            echo "::error::Algum teste falhou ou foi cancelado. Veja os jobs acima."
+            exit 1
+          fi

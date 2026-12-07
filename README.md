@@ -9,6 +9,7 @@ Padrões que valem para **todos os repositórios** da organização `monaco-gg`:
 | `SECURITY.md` | Como reportar uma vulnerabilidade |
 | `docs/README-modelo.md` | Modelo de README que todo repositório segue |
 | `.github/workflows/pr-padrao.yml` | Check `PR padrão`: título em Conventional Commits e as 4 seções da descrição. Obrigatório em todos os repositórios pelo ruleset da organização |
+| `.github/workflows/box-testes.yml` | `Box - Testes` deste repositório: actionlint em todos os workflows daqui (um erro no `PR padrão` ou no `versao.yml` trava a organização inteira) |
 
 ## Por que este repositório é público
 

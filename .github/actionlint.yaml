@@ -1,0 +1,7 @@
+# Configuração do actionlint (Box - Testes).
+paths:
+  .github/workflows/versao.yml:
+    ignore:
+      # O node -e usa aspas simples de propósito: "v${version}" é o modelo de tag
+      # do semantic-release e não pode ser expandido pelo shell.
+      - 'SC2016'
